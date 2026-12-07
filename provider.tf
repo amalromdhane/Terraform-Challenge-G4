@@ -1,22 +1,24 @@
 terraform {
+  required_version = ">= 1.10.0"
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 6.0"
+      version = "~> 5.0"
     }
   }
 
   backend "s3" {
-    bucket       = "terraform-challenge-g4-state-cim-c"
-    key          = "challenge-g4/terraform.tfstate"
+    bucket       = "tfstate-challenge-g4-samoudaala"
+    key          = "challenge/terraform.tfstate"
     region       = "us-east-1"
+    profile      = "terraform-lab"
     encrypt      = true
     use_lockfile = true
-    profile      = "terraform-lab"
   }
 }
 
 provider "aws" {
-  profile = "terraform-lab"
   region  = "us-east-1"
+  profile = "terraform-lab"
 }

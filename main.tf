@@ -1,43 +1,47 @@
-
 resource "aws_vpc" "Challenge_g4_vpc" {
-  cidr_block = "10.0.0.0/16"
+  cidr_block           = "10.0.0.0/16"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
 
   tags = {
-    Name = "VPC-g4-c"
+    Name = "challenge-g4-vpc"
   }
 }
 
-resource "aws_subnet" "Challenge_g4_subnet" {
-  vpc_id     = aws_vpc.Challenge_g4_vpc.id
-  cidr_block = "10.0.1.0/24"
+resource "aws_security_group" "challenge_g4_sg" {
+  name        = "challenge-g4-sg"
+  description = "Security group du challenge Terraform G4"
+  vpc_id      = aws_vpc.Challenge_g4_vpc.id
 
   tags = {
-    Name = "subnet-g4-c"
+    Name = "sg-challenge-g4-c"
   }
 }
 
-resource "aws_internet_gateway" "Challenge_g4_igw" {
-  vpc_id = aws_vpc.Challenge_g4_vpc.id
-
-  tags = {
-    Name = "internet_gateway_C"
-  }
+# SSH
+resource "aws_vpc_security_group_ingress_rule" "ssh" {
+  security_group_id = aws_security_group.challenge_g4_sg.id
+  description       = "SSH depuis mon IP"
+  cidr_ipv4         = var.admin_ip
+  from_port         = 22
+  to_port           = 22
+  ip_protocol       = "tcp"
 }
 
-resource "aws_route_table" "Challenge_g4_route_table" {
-  vpc_id = aws_vpc.Challenge_g4_vpc.id
-
-  route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_internet_gateway.Challenge_g4_igw.id
-  }
-
-  tags = {
-    Name = "route_table_C"
-  }
+# HTTP
+resource "aws_vpc_security_group_ingress_rule" "http" {
+  security_group_id = aws_security_group.challenge_g4_sg.id
+  description       = "HTTP public"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+  ip_protocol       = "tcp"
 }
 
-resource "aws_route_table_association" "Challenge_g4_association" {
-  subnet_id      = aws_subnet.Challenge_g4_subnet.id
-  route_table_id = aws_route_table.Challenge_g4_route_table.id
+# Sortie autorisee
+resource "aws_vpc_security_group_egress_rule" "all" {
+  security_group_id = aws_security_group.challenge_g4_sg.id
+  description       = "Tout le trafic sortant"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
 }
