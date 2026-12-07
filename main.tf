@@ -41,3 +41,33 @@ resource "aws_route_table_association" "Challenge_g4_association" {
   subnet_id      = aws_subnet.Challenge_g4_subnet.id
   route_table_id = aws_route_table.Challenge_g4_route_table.id
 }
+data "aws_ami" "test_ubuntu" {
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["099720109477"] # Canonical
+}
+
+resource "aws_instance" "test_instance" {
+  ami           = data.aws_ami.test_ubuntu.id
+  instance_type = "t3.micro"
+  subnet_id   = aws_subnet.test_subnet.id
+  vpc_security_group_ids = [aws_security_group.test-sg.id]
+
+  depends_on = [
+    aws_route_table_association.test_route_table
+  ]
+
+  tags = {
+    Name = "my_instance_C"
+  }
+}
